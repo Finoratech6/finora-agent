@@ -78,8 +78,8 @@ nav.bottom button.on{color:var(--blue);font-weight:600}
 .fab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;border:0;background:var(--blue);color:#fff;font-size:28px;box-shadow:0 0 24px var(--glow);cursor:pointer;z-index:6}
 .aipanel{position:fixed;left:16px;bottom:16px;width:min(380px,calc(100vw - 32px));height:min(560px,70vh);background:var(--card);border:1px solid var(--line);border-radius:18px;display:none;flex-direction:column;padding:12px;z-index:40;box-shadow:0 20px 60px rgba(0,0,0,.7)}
 .aipanel.open{display:flex}
-.aipanel header{position:static;background:none;border:0;padding:0;margin-bottom:8px}
-.aipanel select{flex:1}
+.aipanel header{position:static;background:none;border:0;padding:0;margin-bottom:8px;gap:6px}
+.aipanel select{flex:1;margin:0}
 .aichat{flex:1;overflow:auto;display:grid;gap:8px;align-content:start;margin:4px 0 8px}
 .msg{padding:10px 12px;border-radius:12px;background:var(--input);border:1px solid var(--line);white-space:pre-wrap;font-size:13px}
 .msg.me{border-color:#1e3a66;background:#07101f;justify-self:end;max-width:85%}
@@ -233,6 +233,7 @@ html[data-theme="light"] .gbtn,html[data-theme="editorial"] .gbtn{background:#ff
   <section class="aipanel" id="ai">
     <header>
       <select id="agent"></select>
+      <button class="ghost" id="aiclear">Hapus</button>
       <button class="ghost" id="aiclose">Tutup</button>
     </header>
     <div class="aichat" id="aichat"></div>
@@ -728,6 +729,7 @@ function toggleAi(open) {
 $("#agent").innerHTML = Object.entries(AGENTS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
 $("#aifab").onclick = () => toggleAi(true);
 $("#aiclose").onclick = () => toggleAi(false);
+$("#aiclear").onclick = () => { aiLog = []; renderAi(); };
 $("#aiform").addEventListener("submit", async e => {
   e.preventDefault();
   const ta = e.target.message, msg = ta.value.trim();
