@@ -1,10 +1,20 @@
-const CACHE_NAME = "finora-v2";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
-self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)));
-  self.skipWaiting();
-});
-self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET") return;
-  e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
-});
+{
+  "id": "/finora-agent/",
+  "name": "Finora Finance",
+  "short_name": "Finora",
+  "description": "Aplikasi keuangan pribadi dengan login Google, ringkasan arus kas, anggaran per kategori, riwayat transaksi, dan asisten AI.",
+  "start_url": "/finora-agent/",
+  "scope": "/finora-agent/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A0D13",
+  "theme_color": "#0A0D13",
+  "icons": [
+    {
+      "src": "https://finoratech6.github.io/finora-agent/icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
