@@ -15,28 +15,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:wght@400;500&display=swap" rel="stylesheet">
 <script>
-/* ===== Injeksi Otomatis Logo F, Manifest PWA & Service Worker (1 File) ===== */
-(() => {
-  const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="a" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#142A66"/><stop offset="100%" stop-color="#1E56D9"/></linearGradient><linearGradient id="b" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#1E62F2"/><stop offset="100%" stop-color="#3B82F6"/></linearGradient><linearGradient id="c" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#2998FF"/><stop offset="100%" stop-color="#14D8C4"/></linearGradient><linearGradient id="d" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#2563EB"/><stop offset="55%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#00E5C3"/></linearGradient><linearGradient id="e" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0284C7"/><stop offset="100%" stop-color="#00F0D0"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="#0A0D13"/><path d="M184 352 256 316v178l-72-38Z" fill="url(#e)"/><path d="M114 416l70-36v76Z" fill="#17327A"/><path d="M114 254l134 62-64 36-70-36Z" fill="#101F4A"/><path d="M114 342c0-24 12-38 34-49l210-98v46L114 354Z" fill="url(#c)"/><path d="M114 354l244-113v46L114 416Z" fill="url(#d)"/><path d="M114 182c0-24 12-38 34-49L398 18v46L114 194Z" fill="url(#a)"/><path d="M114 194L398 64v46L114 254Z" fill="url(#b)"/></svg>`;
-  const iconUrl = "data:image/svg+xml," + encodeURIComponent(LOGO_SVG);
-  document.getElementById("pwa-icon").href = iconUrl;
-  document.getElementById("pwa-apple").href = iconUrl;
-
-  const base = location.href.split("?")[0].split("#")[0];
-  const manifest = {
-    name: "Finora Finance",
-    short_name: "Finora",
-    description: "Aplikasi keuangan pribadi dengan login Google, ringkasan arus kas, anggaran per kategori, riwayat transaksi, dan asisten AI.",
-    start_url: base,
-    scope: base.replace(/[^/]*$/, ""),
-    display: "standalone",
-    background_color: "#0A0D13",
-    theme_color: "#0A0D13",
-    icons: [{src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable"}]
-  };
-  document.getElementById("pwa-manifest").href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifest));
-})();
-
 window.addEventListener("error", e => showErr(e.message + (e.lineno ? " (baris " + e.lineno + ")" : "")));
 window.addEventListener("unhandledrejection", e => showErr(String(e.reason && e.reason.message || e.reason)));
 function showErr(msg) {
@@ -180,7 +158,6 @@ html[data-theme="light"] .gbtn,html[data-theme="editorial"] .gbtn{background:#ff
 </head>
 <body>
 
-<!-- Definisi Gradien Logo F Global (Dipakai ulang di Login & Header agar hemat kode) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <linearGradient id="fa" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#142A66"/><stop offset="100%" stop-color="#1E56D9"/></linearGradient>
@@ -334,12 +311,7 @@ html[data-theme="light"] .gbtn,html[data-theme="editorial"] .gbtn{background:#ff
 
 <script type="module">
 const DEMO = false;
-
-/* Service Worker Inline (Offline & PWA tanpa file sw.js terpisah) */
-if (!DEMO && "serviceWorker" in navigator) {
-  const swCode = `const C="finora-v1";self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.add("./")));self.skipWaiting()});self.addEventListener("fetch",e=>{if(e.request.method==="GET")e.respondWith(fetch(e.request).then(r=>{const cl=r.clone();caches.open(C).then(c=>c.put(e.request,cl));return r}).catch(()=>caches.match(e.request)))});`;
-  navigator.serviceWorker.register("data:application/javascript," + encodeURIComponent(swCode)).catch(() => {});
-}
+if (!DEMO && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 
 const firebaseConfig = {
   apiKey: "AIzaSyD11WprQilt0Ybur45wcR2J-UU0U6fygQQ",
