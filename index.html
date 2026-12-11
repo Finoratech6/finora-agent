@@ -61,12 +61,13 @@ import { getFirestore, collection, doc, getDocs, addDoc, deleteDoc, updateDoc } 
 
 /* ===== KONFIGURASI FIREBASE: ganti dengan firebaseConfig dari Project settings ===== */
 const firebaseConfig = {
-  apiKey: "GANTI",
-  authDomain: "GANTI",
-  projectId: "GANTI",
-  storageBucket: "GANTI",
-  messagingSenderId: "GANTI",
-  appId: "GANTI"
+  apiKey: "AIzaSyD11WprQilt0Ybur45wcR2J-UU0U6fygQQ",
+  authDomain: "finoratech-b9a6d.firebaseapp.com",
+  projectId: "finoratech-b9a6d",
+  storageBucket: "finoratech-b9a6d.firebasestorage.app",
+  messagingSenderId: "986988173143",
+  appId: "1:986988173143:web:71c1bfcfe04827ba065012",
+  measurementId: "G-6GDDGB2NC9"
 };
 const configured = firebaseConfig.projectId !== "GANTI";
 const app = configured ? initializeApp(firebaseConfig) : null;
