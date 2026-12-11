@@ -3,9 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0A0D13">
 <meta name="claude:search" content="Finora Finance: aplikasi keuangan pribadi dengan login Google, ringkasan arus kas, anggaran per kategori, riwayat transaksi, dan asisten AI dalam tema gelap biru elektrik.">
 <title>Finora Finance</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:wght@400;500&display=swap" rel="stylesheet">
@@ -310,6 +314,7 @@ html[data-theme="light"] .gbtn,html[data-theme="editorial"] .gbtn{background:#ff
 <script type="module">
 // true = mode pratinjau (tanpa Firebase). Di GitHub Pages nilainya false.
 const DEMO = false;
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 const firebaseConfig = {
   apiKey: "AIzaSyD11WprQilt0Ybur45wcR2J-UU0U6fygQQ",
   authDomain: "finoratech-b9a6d.firebaseapp.com",
