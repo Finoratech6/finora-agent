@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>FinoraTech AI Agent</title>
+<style>
+:root{--bg:#000;--panel:#0a0d14;--line:#1a2233;--text:#e8edf7;--muted:#7a8699;--blue:#1E7BFF;--glow:rgba(30,123,255,.35);--red:#ff5c6c;--green:#2fd28a}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+aside{border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column}
+.brand{font-weight:700;font-size:17px;margin:0 8px 18px}.brand b{color:var(--blue)}
+.group{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);margin:18px 10px 6px}
+aside a{display:block;padding:9px 10px;border-radius:8px;color:#c5cedd;text-decoration:none}
+aside a:hover{background:#0c1220}
+aside a.on{background:#0b1a33;color:#fff;box-shadow:inset 2px 0 0 var(--blue)}
+.who{margin-top:auto;font-size:12px;color:var(--muted);padding:12px 10px;word-break:break-all}
+main{padding:28px clamp(16px,4vw,44px);max-width:1100px;width:100%}
+h1{font-size:22px;font-weight:600;margin:0 0 18px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px;overflow:auto}
+.kpi span{display:block;color:var(--muted);font-size:13px}.kpi strong{font-size:21px;font-weight:600}
+.accent{color:var(--blue);text-shadow:0 0 18px var(--glow)}
+.muted{color:var(--muted)}.in{color:var(--green)}.out{color:var(--red)}
+form{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end}
+label{font-size:12px;color:var(--muted);display:grid;gap:4px}
+input,select,textarea,button{font:inherit;background:#05070c;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px 11px;min-width:0}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--glow)}
+button{background:var(--blue);border-color:var(--blue);color:#fff;cursor:pointer;font-weight:600}
+button.ghost{background:transparent;color:var(--muted);border-color:var(--line);padding:5px 9px;font-weight:400}
+button:disabled{opacity:.5;cursor:wait}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:500;font-size:12px}
+.bars{display:flex;gap:10px;margin-top:12px}
+.col{flex:1;text-align:center}
+.pair{display:flex;gap:3px;align-items:flex-end;height:140px}
+.pair i{flex:1;border-radius:4px 4px 0 0;background:var(--blue);min-height:2px}
+.pair i.e{background:#25324a}
+.lbl{font-size:11px;color:var(--muted);margin-top:6px}
+.chat{display:grid;gap:10px;margin:14px 0}
+.msg{padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);white-space:pre-wrap}
+.msg.me{border-color:#1e3a66;background:#07101f;justify-self:end;max-width:85%}
+.score{font-size:48px;font-weight:700}
+ul.recs{padding-left:18px;margin:8px 0}ul.recs li{margin:6px 0}
+.center{min-height:70vh;display:grid;place-items:center;text-align:center}
+.center button{padding:12px 20px;font-size:16px;margin-top:16px}
+.warn{color:var(--red);font-size:14px;margin-top:12px}
+@media (max-width:760px){.app{grid-template-columns:1fr}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}.who{margin-top:0}}
+</style>
+</head>
+<body>
+<div class="app"><aside id="nav"></aside><main id="main"><p class="muted">Memuat…</p></main></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, doc, getDocs, addDoc, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+/* ===== KONFIGURASI FIREBASE: ganti dengan firebaseConfig dari Project settings ===== */
+const firebaseConfig = {
+  apiKey: "GANTI",
+  authDomain: "GANTI",
+  projectId: "GANTI",
+  storageBucket: "GANTI",
+  messagingSenderId: "GANTI",
+  appId: "GANTI"
+};
+const configured = firebaseConfig.projectId !== "GANTI";
+const app = configured ? initializeApp(firebaseConfig) : null;
+const auth = configured ? getAuth(app) : null;
+const fs = configured ? getFirestore(app) : null;
+
+/* ===== State: cache lokal dari Firestore (data per pengguna) ===== */
+let user = null;
+let db = {tx: [], assets: [], inv: []};
+const LISTS = ["tx", "assets", "inv"];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const idr = n => "Rp" + Math.round(Number(n) || 0).toLocaleString("id-ID");
+const today = () => new Date().toISOString().slice(0, 10);
+const thisMonth = () => today().slice(0, 7);
+const page = (t, html) => { $("#main").innerHTML = `<h1>${t}</h1>${html}`; };
+const r2 = n => Math.round(n * 100) / 100;
+
+/* ===== Akses Firestore: users/{uid}/{list}/{id} ===== */
+const colRef = list => collection(fs, "users", user.uid, list);
+const docRef = (list, id) => doc(fs, "users", user.uid, list, id);
+async function loadAll() {
+  for (const l of LISTS) {
+    const snap = await getDocs(colRef(l));
+    db[l] = snap.docs.map(d => ({id: d.id, ...d.data()}));
+  }
+}
+async function addItem(list, data) {
+  const ref = await addDoc(colRef(list), data);
+  db[list].push({id: ref.id, ...data});
+}
+async function removeItem(list, id) {
+  await deleteDoc(docRef(list, id));
+  db[list] = db[list].filter(x => x.id !== id);
+}
+
+/* ===== Perhitungan ===== */
+function summary(scope) {
+  const tx = db.tx.filter(t => t.scope === scope);
+  const income = tx.filter(t => t.kind === "income").reduce((a, t) => a + t.amount, 0);
+  const expense = tx.filter(t => t.kind === "expense").reduce((a, t) => a + t.amount, 0);
+  const cats = {};
+  tx.forEach(t => { const k = t.kind + "|" + t.category; cats[k] = (cats[k] || 0) + t.amount; });
+  const by_category = Object.entries(cats).map(([k, total]) => { const [kind, category] = k.split("|"); return {kind, category, total}; })
+    .sort((a, b) => b.total - a.total);
+  const months = {};
+  tx.forEach(t => { const m = t.date.slice(0, 7); months[m] = months[m] || {month: m, income: 0, expense: 0}; months[m][t.kind] += t.amount; });
+  const monthly = Object.values(months).sort((a, b) => a.month.localeCompare(b.month)).slice(-6);
+  return {income: r2(income), expense: r2(expense), balance: r2(income - expense),
+    savings_rate: income ? r2((income - expense) / income * 100) : 0, by_category, monthly};
+}
+function investmentsView() {
+  return db.inv.map(r => {
+    const value = r.units * r.current_price, cost = r.units * r.buy_price;
+    return {...r, value: r2(value), cost: r2(cost), pnl: r2(value - cost), pnl_pct: cost ? r2((value - cost) / cost * 100) : 0};
+  });
+}
+function wealth() {
+  const assets = db.assets.filter(a => a.kind === "asset").reduce((s, a) => s + a.value, 0);
+  const liabilities = db.assets.filter(a => a.kind === "liability").reduce((s, a) => s + a.value, 0);
+  const inv = investmentsView();
+  const iv = inv.reduce((s, i) => s + i.value, 0), ic = inv.reduce((s, i) => s + i.cost, 0);
+  return {assets: r2(assets), liabilities: r2(liabilities), investment_value: r2(iv),
+    investment_pnl: r2(iv - ic), net_worth: r2(assets + iv - liabilities)};
+}
+function health(scope) {
+  const s = summary(scope);
+  if (!s.income) return {score: null, status: "Belum ada data", components: {}, recommendations: ["Catat pemasukan terlebih dahulu agar analisis dapat dihitung."]};
+  const comps = {tabungan: Math.min(100, Math.max(0, s.savings_rate * 5))};
+  const recs = [];
+  if (s.savings_rate < 10) recs.push("Rasio tabungan di bawah 10%. Targetkan minimal 20% dari pemasukan.");
+  else if (s.savings_rate >= 20) recs.push("Rasio tabungan sudah sehat (minimal 20%).");
+  if (scope === "personal") {
+    const w = wealth(), base = w.assets + w.investment_value;
+    const ratio = base ? w.liabilities / base : (w.liabilities ? 1 : 0);
+    comps.utang = Math.max(0, 100 - ratio * 100);
+    if (ratio > 0.5) recs.push("Rasio utang terhadap aset di atas 50%. Prioritaskan pelunasan.");
+    if (!w.investment_value) recs.push("Belum ada investasi tercatat. Pertimbangkan alokasi rutin dari arus kas.");
+  }
+  if (s.expense > s.income) recs.push("Pengeluaran melebihi pemasukan. Tinjau kategori pengeluaran terbesar.");
+  const top = s.by_category.find(c => c.kind === "expense");
+  if (top) recs.push(`Kategori pengeluaran terbesar: ${top.category}.`);
+  const score = r2(Object.values(comps).reduce((a, b) => a + b, 0) / Object.keys(comps).length);
+  const status = score >= 75 ? "Sehat" : score >= 50 ? "Cukup" : "Perlu perhatian";
+  const components = Object.fromEntries(Object.entries(comps).map(([k, v]) => [k, Math.round(v * 10) / 10]));
+  return {score, status, components, recommendations: recs};
+}
+function report(m) {
+  const tx = db.tx.filter(t => t.scope === "personal" && t.date.startsWith(m));
+  const income = tx.filter(t => t.kind === "income").reduce((a, t) => a + t.amount, 0);
+  const expense = tx.filter(t => t.kind === "expense").reduce((a, t) => a + t.amount, 0);
+  const cats = {};
+  tx.filter(t => t.kind === "expense").forEach(t => cats[t.category] = (cats[t.category] || 0) + t.amount);
+  const top_expenses = Object.entries(cats).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([category, total]) => ({category, total}));
+  return {income: r2(income), expense: r2(expense), net: r2(income - expense), transactions: tx.length, top_expenses};
+}
+
+/* ===== AI Agents: mode offline (aturan sederhana, tanpa API key di frontend) ===== */
+const AGENTS = {finance: "Finance Agent", investment: "Investment Agent", business: "Business Agent", research: "Research Agent", personal: "Personal Assistant"};
+function agentReply(agent, msg) {
+  const scope = (agent === "personal" || agent === "investment") ? "personal" : "public";
+  const s = summary(scope), w = scope === "personal" ? wealth() : null;
+  if (!s.income && !s.expense) return "Belum ada data keuangan. Catat transaksi terlebih dahulu agar saya bisa membantu menganalisis.";
+  let out = `Ringkasan: pemasukan ${idr(s.income)}, pengeluaran ${idr(s.expense)}, saldo ${idr(s.balance)}, rasio tabungan ${s.savings_rate}%.`;
+  if (agent === "investment" && w) out += ` Nilai investasi ${idr(w.investment_value)} dengan untung/rugi ${idr(w.investment_pnl)}. Investasi memiliki risiko dan ini bukan rekomendasi pasti.`;
+  else if (agent === "business") out += " Pantau tren pemasukan bulanan dan bandingkan dengan biaya operasional sebelum menambah pengeluaran.";
+  else if (agent === "research") out += " Mode ini belum terhubung ke sumber riset online. Ringkasan di atas hanya berasal dari data Anda.";
+  else if (agent === "personal" && w) out += ` Kekayaan bersih Anda ${idr(w.net_worth)}.`;
+  if (/hemat|tabung/i.test(msg)) out += " Coba tetapkan persentase tabungan tetap setiap menerima pemasukan.";
+  return out + " (Mode offline.)";
+}
+
+/* ===== Navigasi & halaman ===== */
+const NAV = [
+  ["Public Finance", [["public/dashboard", "Dashboard"], ["public/input", "Pencatatan"], ["public/analysis", "Analisis"], ["public/ai", "AI Assistant"]]],
+  ["Personal Finance", [["personal/dashboard", "Dashboard"], ["personal/cashflow", "Cash Flow"], ["personal/assets", "Aset"], ["personal/investments", "Investasi"], ["personal/health", "Kesehatan Keuangan"], ["personal/report", "Laporan Bulanan"]]],
+  ["FinoraTech AI Ecosystem", [["ecosystem/agents", "Agents"]]],
+];
+function drawNav(cur) {
+  $("#nav").innerHTML = `<div class="brand">Finora<b>Tech</b> AI</div>` + NAV.map(([g, items]) =>
+    `<div class="group">${g}</div>` + items.map(([k, t]) => `<a href="#/${k}" class="${k === cur ? "on" : ""}">${t}</a>`).join("")).join("")
+    + `<div class="who">${esc(user?.email || "")}<br><button class="ghost" id="out" style="margin-top:6px">Keluar</button></div>`;
+  $("#out").onclick = () => signOut(auth);
+}
+function bindDelete(list, redraw) {
+  document.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+    if (!confirm("Hapus data ini?")) return;
+    b.disabled = true;
+    try { await removeItem(list, b.dataset.del); redraw(); } catch (e) { alert("Gagal menghapus: " + e.message); b.disabled = false; }
+  });
+}
+function bindForm(sel, handler, redraw) {
+  $(sel).onsubmit = async e => {
+    e.preventDefault();
+    const btn = e.target.querySelector("button"); btn.disabled = true;
+    try { await handler(Object.fromEntries(new FormData(e.target))); redraw(); }
+    catch (err) { alert("Gagal menyimpan: " + err.message); btn.disabled = false; }
+  };
+}
+
+function dashboard(scope) {
+  const s = summary(scope), w = scope === "personal" ? wealth() : null;
+  const kpis = [["Pemasukan", s.income], ["Pengeluaran", s.expense], ["Saldo", s.balance]];
+  if (w) kpis.push(["Kekayaan bersih", w.net_worth], ["Nilai investasi", w.investment_value]);
+  const max = Math.max(1, ...s.monthly.flatMap(m => [m.income, m.expense]));
+  const bars = s.monthly.map(m => `<div class="col"><div class="pair">
+    <i style="height:${m.income / max * 100}%"></i><i class="e" style="height:${m.expense / max * 100}%"></i></div>
+    <div class="lbl">${esc(m.month)}</div></div>`).join("") || `<p class="muted">Belum ada data.</p>`;
+  page(scope === "public" ? "Public Finance Dashboard" : "Personal Finance Dashboard", `
+    <div class="grid">${kpis.map(([t, v]) => `<div class="card kpi"><span>${t}</span><strong class="${t === "Saldo" ? "accent" : ""}">${idr(v)}</strong></div>`).join("")}</div>
+    <div class="card"><span class="muted">Pemasukan (biru) vs pengeluaran (abu), 6 bulan terakhir</span><div class="bars">${bars}</div></div>`);
+}
+function ledger(scope) {
+  const rows = db.tx.filter(t => t.scope === scope).sort((a, b) => b.date.localeCompare(a.date));
+  page(scope === "public" ? "Pencatatan Pendapatan & Pengeluaran" : "Cash Flow", `
+    <div class="card"><form id="f">
+      <label>Jenis<select name="kind"><option value="income">Pendapatan</option><option value="expense">Pengeluaran</option></select></label>
+      <label>Kategori<input name="category" required maxlength="80" placeholder="Mis. Jasa / Makan"></label>
+      <label>Nominal (Rp)<input name="amount" type="number" min="1" step="any" required></label>
+      <label>Tanggal<input name="date" type="date" value="${today()}" required></label>
+      <label>Catatan<input name="note" maxlength="200"></label>
+      <button>Simpan</button>
+    </form></div>
+    <div class="card"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Kategori</th><th>Catatan</th><th style="text-align:right">Nominal</th><th></th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td>${esc(r.date)}</td><td class="${r.kind === "income" ? "in" : "out"}">${r.kind === "income" ? "Masuk" : "Keluar"}</td>
+      <td>${esc(r.category)}</td><td class="muted">${esc(r.note)}</td><td style="text-align:right">${idr(r.amount)}</td>
+      <td><button class="ghost" data-del="${r.id}">Hapus</button></td></tr>`).join("") || `<tr><td colspan="6" class="muted">Belum ada transaksi.</td></tr>`}
+    </tbody></table></div>`);
+  bindForm("#f", async d => {
+    if (!(+d.amount > 0)) throw new Error("Nominal harus lebih dari 0");
+    await addItem("tx", {scope, kind: d.kind, category: d.category.trim(), amount: +d.amount, date: d.date, note: (d.note || "").trim()});
+  }, () => route());
+  bindDelete("tx", () => route());
+}
+function analysis(scope) {
+  const a = health(scope);
+  page(scope === "public" ? "Analisis Keuangan" : "Financial Health Analysis", `
+    <div class="grid">
+      <div class="card"><span class="muted">Skor kesehatan</span><div class="score accent">${a.score ?? "–"}</div><span>${esc(a.status)}</span></div>
+      ${Object.entries(a.components).map(([k, v]) => `<div class="card kpi"><span>${esc(k)}</span><strong>${v}</strong></div>`).join("")}
+    </div>
+    <div class="card"><strong>Rekomendasi</strong><ul class="recs">${a.recommendations.map(r => `<li>${esc(r)}</li>`).join("")}</ul></div>`);
+}
+function assistant(defaultAgent, pick) {
+  const list = pick ? Object.entries(AGENTS) : [[defaultAgent, AGENTS[defaultAgent]]];
+  page(pick ? "FinoraTech AI Ecosystem" : "AI Assistant", `
+    <div class="card"><label>Agent<select id="ag">${list.map(([k, v]) => `<option value="${k}" ${k === defaultAgent ? "selected" : ""}>${v}</option>`).join("")}</select></label></div>
+    <div class="chat" id="log"><div class="msg">Halo! Tanyakan apa saja tentang data keuangan Anda.</div></div>
+    <form id="f" style="grid-template-columns:1fr auto"><textarea name="message" rows="2" maxlength="2000" required placeholder="Tulis pertanyaan…"></textarea><button>Kirim</button></form>`);
+  $("#f").onsubmit = e => {
+    e.preventDefault();
+    const ta = e.target.message, msg = ta.value.trim();
+    if (!msg) return;
+    ta.value = "";
+    $("#log").insertAdjacentHTML("beforeend", `<div class="msg me">${esc(msg)}</div>`);
+    $("#log").insertAdjacentHTML("beforeend", `<div class="msg">${esc(agentReply($("#ag").value, msg))}</div>`);
+  };
+}
+function assets() {
+  page("Manajemen Aset", `
+    <div class="card"><form id="f">
+      <label>Jenis<select name="kind"><option value="asset">Aset</option><option value="liability">Kewajiban</option></select></label>
+      <label>Nama<input name="name" required maxlength="80"></label>
+      <label>Kategori<input name="category" required maxlength="80"></label>
+      <label>Nilai (Rp)<input name="value" type="number" min="0" step="any" required></label>
+      <button>Tambah</button>
+    </form></div>
+    <div class="card"><table><thead><tr><th>Nama</th><th>Jenis</th><th>Kategori</th><th style="text-align:right">Nilai</th><th></th></tr></thead><tbody>
+    ${db.assets.map(r => `<tr><td>${esc(r.name)}</td><td>${r.kind === "asset" ? "Aset" : "Kewajiban"}</td><td>${esc(r.category)}</td>
+      <td style="text-align:right">${idr(r.value)}</td><td><button class="ghost" data-del="${r.id}">Hapus</button></td></tr>`).join("")
+      || `<tr><td colspan="5" class="muted">Belum ada data.</td></tr>`}
+    </tbody></table></div>`);
+  bindForm("#f", d => addItem("assets", {kind: d.kind, name: d.name.trim(), category: d.category.trim(), value: +d.value}), () => route());
+  bindDelete("assets", () => route());
+}
+function investments() {
+  const rows = investmentsView();
+  page("Investment Tracker", `
+    <div class="card"><form id="f">
+      <label>Instrumen<input name="name" required maxlength="80"></label>
+      <label>Jenis<input name="asset_type" required maxlength="40" placeholder="Saham / Reksa dana"></label>
+      <label>Jumlah unit<input name="units" type="number" min="0" step="any" required></label>
+      <label>Harga beli<input name="buy_price" type="number" min="0" step="any" required></label>
+      <label>Harga kini<input name="current_price" type="number" min="0" step="any" required></label>
+      <button>Tambah</button>
+    </form></div>
+    <div class="card"><table><thead><tr><th>Instrumen</th><th>Jenis</th><th>Unit</th><th>Harga kini</th><th>Nilai</th><th>Untung/rugi</th><th></th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.asset_type)}</td><td>${r.units}</td>
+      <td><input id="p${r.id}" type="number" min="0" step="any" value="${r.current_price}" style="width:100px"> <button class="ghost" data-up="${r.id}">Ubah</button></td>
+      <td>${idr(r.value)}</td><td class="${r.pnl >= 0 ? "in" : "out"}">${idr(r.pnl)} (${r.pnl_pct}%)</td>
+      <td><button class="ghost" data-del="${r.id}">Hapus</button></td></tr>`).join("")
+      || `<tr><td colspan="7" class="muted">Belum ada investasi.</td></tr>`}
+    </tbody></table></div>`);
+  bindForm("#f", d => addItem("inv", {name: d.name.trim(), asset_type: d.asset_type.trim(), units: +d.units,
+    buy_price: +d.buy_price, current_price: +d.current_price}), () => route());
+  document.querySelectorAll("[data-up]").forEach(b => b.onclick = async () => {
+    const price = +$("#p" + b.dataset.up).value;
+    try { await updateDoc(docRef("inv", b.dataset.up), {current_price: price}); route(); }
+    catch (e) { alert("Gagal memperbarui: " + e.message); }
+  });
+  bindDelete("inv", () => route());
+}
+let reportMonth = thisMonth();
+function reportView() {
+  const r = report(reportMonth);
+  page("Laporan Bulanan", `
+    <div class="card"><label>Bulan<input type="month" id="mo" value="${reportMonth}"></label></div>
+    <div class="grid">
+      <div class="card kpi"><span>Pemasukan</span><strong class="in">${idr(r.income)}</strong></div>
+      <div class="card kpi"><span>Pengeluaran</span><strong class="out">${idr(r.expense)}</strong></div>
+      <div class="card kpi"><span>Selisih</span><strong class="accent">${idr(r.net)}</strong></div>
+      <div class="card kpi"><span>Jumlah transaksi</span><strong>${r.transactions}</strong></div>
+    </div>
+    <div class="card"><strong>Pengeluaran terbesar</strong><table><tbody>
+      ${r.top_expenses.map(t => `<tr><td>${esc(t.category)}</td><td style="text-align:right">${idr(t.total)}</td></tr>`).join("")
+        || `<tr><td class="muted">Tidak ada pengeluaran bulan ini.</td></tr>`}
+    </tbody></table></div>`);
+  $("#mo").onchange = e => { reportMonth = e.target.value || thisMonth(); reportView(); };
+}
+
+const ROUTES = {
+  "public/dashboard": () => dashboard("public"),
+  "public/input": () => ledger("public"),
+  "public/analysis": () => analysis("public"),
+  "public/ai": () => assistant("finance", false),
+  "personal/dashboard": () => dashboard("personal"),
+  "personal/cashflow": () => ledger("personal"),
+  "personal/assets": assets,
+  "personal/investments": investments,
+  "personal/health": () => analysis("personal"),
+  "personal/report": reportView,
+  "ecosystem/agents": () => assistant("finance", true),
+};
+function route() {
+  if (!configured) return setupNeeded();
+  if (!user) return loginScreen();
+  const key = location.hash.replace(/^#\//, "") || "public/dashboard";
+  drawNav(key);
+  (ROUTES[key] || ROUTES["public/dashboard"])();
+  window.scrollTo(0, 0);
+}
+function setupNeeded() {
+  $("#nav").innerHTML = "";
+  page("Konfigurasi belum lengkap", `<div class="card"><p>Isi <code>firebaseConfig</code> di <code>index.html</code> dengan nilai dari Firebase Console (Project settings → Your apps).</p></div>`);
+}
+function loginScreen() {
+  $("#nav").innerHTML = `<div class="brand">Finora<b>Tech</b> AI</div>`;
+  $("#main").innerHTML = `<div class="center"><div>
+    <h1>FinoraTech AI Agent</h1>
+    <p class="muted">Masuk dengan Google untuk menyimpan data keuangan Anda dengan aman.</p>
+    <button id="login">Masuk dengan Google</button>
+    <p id="err" class="warn"></p></div></div>`;
+  $("#login").onclick = async () => {
+    try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+    catch (e) { $("#err").textContent = "Login gagal: " + e.message; }
+  };
+}
+
+addEventListener("hashchange", route);
+if (configured) {
+  onAuthStateChanged(auth, async u => {
+    user = u;
+    if (u) {
+      $("#main").innerHTML = `<p class="muted">Memuat data…</p>`;
+      try { await loadAll(); } catch (e) { alert("Gagal memuat data: " + e.message); }
+    } else {
+      db = {tx: [], assets: [], inv: []};
+    }
+    route();
+  });
+} else {
+  route();
+}
+</script>
+</body>
+</html>
