@@ -49,14 +49,43 @@ ul.recs{padding-left:18px;margin:8px 0}ul.recs li{margin:6px 0}
 .center button{padding:12px 20px;font-size:16px;margin-top:16px}
 .warn{color:var(--red);font-size:14px;margin-top:12px}
 @media (max-width:760px){.app{grid-template-columns:1fr}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}.who{margin-top:0}}
+
+.topbar{display:none;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#000;z-index:5;padding-top:calc(12px + env(safe-area-inset-top))}
+.topbar b{font-size:16px}.topbar b span{color:var(--blue)}
+.scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:15}
+.scrim.open{display:block}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;justify-content:space-between;margin:14px 0}
+.toolbar label{min-width:170px}
+.totals{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.empty{color:var(--muted);text-align:center;padding:24px 0}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media (max-width:760px){
+  .topbar{display:flex}
+  .app{grid-template-columns:1fr}
+  aside{position:fixed;left:0;top:0;height:100%;width:260px;z-index:20;transform:translateX(-100%);transition:transform .2s ease;background:#000;padding-top:calc(20px + env(safe-area-inset-top))}
+  aside.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.8)}
+  main{padding:18px 14px calc(40px + env(safe-area-inset-bottom))}
+  h1{font-size:19px;margin-bottom:14px}
+  .grid{grid-template-columns:1fr 1fr;gap:10px}
+  .card{padding:14px}
+  .kpi strong{font-size:17px}
+  .score{font-size:40px}
+  form{grid-template-columns:1fr 1fr}
+  form button{grid-column:1/-1}
+  .toolbar label{min-width:0;flex:1}
+  th,td{padding:9px 6px}
+}
 </style>
 </head>
 <body>
+<div class="topbar"><button class="ghost" id="menu" aria-label="Menu">☰</button><b>Finora<span>Tech</span> AI</b></div>
+<div class="scrim" id="scrim"></div>
 <div class="app"><aside id="nav"></aside><main id="main"><p class="muted">Memuat…</p></main></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signInWithPopup, signInWithRedirect, GoogleAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { getFirestore, collection, doc, getDocs, addDoc, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 /* ===== KONFIGURASI FIREBASE: ganti dengan firebaseConfig dari Project settings ===== */
@@ -221,27 +250,45 @@ function dashboard(scope) {
     <div class="grid">${kpis.map(([t, v]) => `<div class="card kpi"><span>${t}</span><strong class="${t === "Saldo" ? "accent" : ""}">${idr(v)}</strong></div>`).join("")}</div>
     <div class="card"><span class="muted">Pemasukan (biru) vs pengeluaran (abu), 6 bulan terakhir</span><div class="bars">${bars}</div></div>`);
 }
+let ledgerMonth = "";
 function ledger(scope) {
-  const rows = db.tx.filter(t => t.scope === scope).sort((a, b) => b.date.localeCompare(a.date));
+  const all = db.tx.filter(t => t.scope === scope).sort((a, b) => b.date.localeCompare(a.date));
+  const rows = ledgerMonth ? all.filter(t => t.date.startsWith(ledgerMonth)) : all;
+  const inc = rows.filter(t => t.kind === "income").reduce((a, t) => a + t.amount, 0);
+  const exp = rows.filter(t => t.kind === "expense").reduce((a, t) => a + t.amount, 0);
   page(scope === "public" ? "Pencatatan Pendapatan & Pengeluaran" : "Cash Flow", `
     <div class="card"><form id="f">
       <label>Jenis<select name="kind"><option value="income">Pendapatan</option><option value="expense">Pengeluaran</option></select></label>
       <label>Kategori<input name="category" required maxlength="80" placeholder="Mis. Jasa / Makan"></label>
-      <label>Nominal (Rp)<input name="amount" type="number" min="1" step="any" required></label>
+      <label>Nominal (Rp)<input name="amount" type="number" inputmode="numeric" min="1" step="any" required></label>
       <label>Tanggal<input name="date" type="date" value="${today()}" required></label>
       <label>Catatan<input name="note" maxlength="200"></label>
       <button>Simpan</button>
     </form></div>
-    <div class="card"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Kategori</th><th>Catatan</th><th style="text-align:right">Nominal</th><th></th></tr></thead><tbody>
+    <div class="toolbar">
+      <label>Filter bulan<input type="month" id="fm" value="${ledgerMonth}"></label>
+      <button class="ghost" id="csv">Unduh CSV</button>
+    </div>
+    <div class="card"><div class="totals">
+      <span>Masuk: <b class="in">${idr(inc)}</b></span>
+      <span>Keluar: <b class="out">${idr(exp)}</b></span>
+      <span>Selisih: <b>${idr(inc - exp)}</b></span>
+    </div></div>
+    <div class="card scroll"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Kategori</th><th>Catatan</th><th class="num">Nominal</th><th></th></tr></thead><tbody>
     ${rows.map(r => `<tr><td>${esc(r.date)}</td><td class="${r.kind === "income" ? "in" : "out"}">${r.kind === "income" ? "Masuk" : "Keluar"}</td>
-      <td>${esc(r.category)}</td><td class="muted">${esc(r.note)}</td><td style="text-align:right">${idr(r.amount)}</td>
-      <td><button class="ghost" data-del="${r.id}">Hapus</button></td></tr>`).join("") || `<tr><td colspan="6" class="muted">Belum ada transaksi.</td></tr>`}
+      <td>${esc(r.category)}</td><td class="muted">${esc(r.note)}</td><td class="num">${idr(r.amount)}</td>
+      <td><button class="ghost" data-del="${r.id}">Hapus</button></td></tr>`).join("")
+      || `<tr><td colspan="6" class="empty">Belum ada transaksi${ledgerMonth ? " di bulan ini" : ""}.</td></tr>`}
     </tbody></table></div>`);
   bindForm("#f", async d => {
     if (!(+d.amount > 0)) throw new Error("Nominal harus lebih dari 0");
     await addItem("tx", {scope, kind: d.kind, category: d.category.trim(), amount: +d.amount, date: d.date, note: (d.note || "").trim()});
   }, () => route());
   bindDelete("tx", () => route());
+  $("#fm").onchange = e => { ledgerMonth = e.target.value; route(); };
+  $("#csv").onclick = () => downloadCSV(`transaksi-${scope}-${ledgerMonth || "semua"}.csv`, [
+    ["Tanggal", "Jenis", "Kategori", "Catatan", "Nominal"],
+    ...rows.map(r => [r.date, r.kind === "income" ? "Masuk" : "Keluar", r.category, r.note, r.amount])]);
 }
 function analysis(scope) {
   const a = health(scope);
@@ -314,19 +361,26 @@ function investments() {
 let reportMonth = thisMonth();
 function reportView() {
   const r = report(reportMonth);
+  const tx = db.tx.filter(t => t.scope === "personal" && t.date.startsWith(reportMonth)).sort((a, b) => a.date.localeCompare(b.date));
   page("Laporan Bulanan", `
-    <div class="card"><label>Bulan<input type="month" id="mo" value="${reportMonth}"></label></div>
+    <div class="toolbar">
+      <label>Bulan<input type="month" id="mo" value="${reportMonth}"></label>
+      <button class="ghost" id="csv">Unduh CSV</button>
+    </div>
     <div class="grid">
       <div class="card kpi"><span>Pemasukan</span><strong class="in">${idr(r.income)}</strong></div>
       <div class="card kpi"><span>Pengeluaran</span><strong class="out">${idr(r.expense)}</strong></div>
       <div class="card kpi"><span>Selisih</span><strong class="accent">${idr(r.net)}</strong></div>
       <div class="card kpi"><span>Jumlah transaksi</span><strong>${r.transactions}</strong></div>
     </div>
-    <div class="card"><strong>Pengeluaran terbesar</strong><table><tbody>
-      ${r.top_expenses.map(t => `<tr><td>${esc(t.category)}</td><td style="text-align:right">${idr(t.total)}</td></tr>`).join("")
-        || `<tr><td class="muted">Tidak ada pengeluaran bulan ini.</td></tr>`}
-    </tbody></table></div>`);
-  $("#mo").onchange = e => { reportMonth = e.target.value || thisMonth(); reportView(); };
+    <div class="card"><strong>Pengeluaran terbesar</strong><div class="scroll"><table><tbody>
+      ${r.top_expenses.map(t => `<tr><td>${esc(t.category)}</td><td class="num">${idr(t.total)}</td></tr>`).join("")
+        || `<tr><td class="empty">Tidak ada pengeluaran bulan ini.</td></tr>`}
+    </tbody></table></div></div>`);
+  $("#mo").onchange = e => { reportMonth = e.target.value || thisMonth(); route(); };
+  $("#csv").onclick = () => downloadCSV(`laporan-${reportMonth}.csv`, [
+    ["Tanggal", "Jenis", "Kategori", "Catatan", "Nominal"],
+    ...tx.map(t => [t.date, t.kind === "income" ? "Masuk" : "Keluar", t.category, t.note, t.amount])]);
 }
 
 const ROUTES = {
@@ -343,6 +397,7 @@ const ROUTES = {
   "ecosystem/agents": () => assistant("finance", true),
 };
 function route() {
+  closeMenu();
   if (!configured) return setupNeeded();
   if (!user) return loginScreen();
   const key = location.hash.replace(/^#\//, "") || "public/dashboard";
@@ -362,11 +417,32 @@ function loginScreen() {
     <button id="login">Masuk dengan Google</button>
     <p id="err" class="warn"></p></div></div>`;
   $("#login").onclick = async () => {
-    try { await signInWithPopup(auth, new GoogleAuthProvider()); }
-    catch (e) { $("#err").textContent = "Login gagal: " + e.message; }
+    const provider = new GoogleAuthProvider();
+    try { await signInWithPopup(auth, provider); }
+    catch (e) {
+      if (e.code === "auth/popup-closed-by-user" || e.code === "auth/cancelled-popup-request") return;
+      try { await signInWithRedirect(auth, provider); }
+      catch (e2) { $("#err").textContent = "Login gagal: " + e2.message; }
+    }
   };
 }
 
+function closeMenu() {
+  $("#nav").classList.remove("open");
+  $("#scrim").classList.remove("open");
+}
+$("#menu").onclick = () => {
+  $("#nav").classList.toggle("open");
+  $("#scrim").classList.toggle("open");
+};
+$("#scrim").onclick = closeMenu;
+function downloadCSV(name, data) {
+  const csv = data.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+  const url = URL.createObjectURL(new Blob(["\ufeff" + csv], {type: "text/csv;charset=utf-8"}));
+  const a = Object.assign(document.createElement("a"), {href: url, download: name});
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 addEventListener("hashchange", route);
 if (configured) {
   onAuthStateChanged(auth, async u => {
