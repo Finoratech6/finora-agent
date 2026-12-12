@@ -357,20 +357,20 @@ import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/1
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 
 const firebaseConfig = {
-  apiKey: "AIzaSyD" + "92x8iG3wX2lA0E7c8p4U_v8m3N1Q6R8",
-  authDomain: "finoratech-b9a6d.firebaseapp.com",
-  databaseURL: "https://finoratech-b9a6d-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "finoratech-b9a6d",
-  storageBucket: "finoratech-b9a6d.appspot.com",
-  messagingSenderId: "842105749123",
-  appId: "1:842105749123:web:7a8f2e1c9d0b4a6f3e2c1d"
+  apiKey: "AIzaSyAOCuGfL-ncVk966TPNsYZnKoxCak4oGz0",
+  authDomain: "finora-finance-722c8.firebaseapp.com",
+  databaseURL: "https://finora-finance-722c8-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "finora-finance-722c8",
+  storageBucket: "finora-finance-722c8.firebasestorage.app",
+  messagingSenderId: "357691331520",
+  appId: "1:357691331520:web:ac2439de8a278f8ec52e25"
 };
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
 const provider = new GoogleAuthProvider();
-const LOCAL_KEY = "finora.app.rtdb.cache.v1";
+const LOCAL_KEY = "finora.app.rtdb.cache.v2";
 
 /* ===== Data & Konfigurasi Agent ===== */
 let CATS = {out: ["Makan","Transportasi","Tagihan","Belanja","Hiburan","Kesehatan","Lainnya"], in: ["Gaji","Bonus","Lainnya"]};
