@@ -37,6 +37,17 @@ html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,sy
 body{min-height:100vh}
 .warn{color:var(--red);font-size:13px;margin:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Layar Login */
+.gate{min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center}
+.gate-card{width:100%;max-width:380px;background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line);border-top:1px solid rgba(77,155,255,.45);border-radius:24px;padding:32px 24px;box-shadow:0 24px 64px rgba(0,0,0,.6)}
+.gate-logo{width:56px;height:68px;margin:0 auto 14px;display:block;filter:drop-shadow(0 8px 24px rgba(77,155,255,.35))}
+.gate-title{font-family:Newsreader,Georgia,serif;font-size:28px;font-weight:500;margin:0}
+.gate-sub{color:var(--muted);font-size:13px;margin:8px 0 24px;line-height:1.5}
+.gbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#101828;border:0;border-radius:14px;padding:13px 16px;font:inherit;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.25);transition:transform .15s ease}
+.gbtn:active{transform:scale(.98)}
+.gbtn:disabled{opacity:.6;cursor:wait}
+
 /* Header & Layout */
 header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:14px 16px;padding-top:calc(14px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:10px}
 .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.5px;white-space:nowrap}.brand b{color:var(--blue)}
@@ -129,9 +140,10 @@ label{display:block;font-size:12px;color:var(--muted);margin-bottom:10px}
 .aifab{position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom));width:46px;height:46px;border:0;padding:0;background:none;cursor:pointer;z-index:6;filter:drop-shadow(0 6px 14px rgba(30,123,255,.35));transition:transform .2s ease}
 .aifab:active{transform:scale(.92)}
 .aifab svg{display:block;width:46px;height:46px}
-.menu{position:absolute;right:0;top:44px;min-width:240px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 16px 40px rgba(0,0,0,.45);z-index:30}
-.mhead{padding:10px 12px 8px;border-bottom:1px solid var(--line);margin-bottom:4px}
-.mname{font-weight:600}
+.menu{position:absolute;right:0;top:44px;min-width:250px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 16px 40px rgba(0,0,0,.45);z-index:30}
+.mhead{padding:10px 12px 8px;border-bottom:1px solid var(--line);margin-bottom:4px;display:flex;align-items:center;gap:10px}
+.mphoto{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--track);flex-shrink:0}
+.mname{font-weight:600;font-size:13px}
 .mitem{display:block;width:100%;text-align:left;background:none;border:0;color:var(--text);padding:10px 12px;border-radius:10px;font:inherit;cursor:pointer}
 .mitem:hover{background:var(--track)}
 .lock{position:fixed;inset:0;background:var(--bg);z-index:50;display:grid;place-items:center;padding:24px}
@@ -146,9 +158,9 @@ html{color-scheme:dark}
 html[data-theme="light"],html[data-theme="editorial"]{color-scheme:light}
 body{min-height:100vh;background:radial-gradient(900px 520px at 50% -14%,rgba(77,155,255,.13),transparent 70%),var(--bg)}
 html[data-theme="light"] body,html[data-theme="editorial"] body{background:var(--bg)}
-.avatar{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;transition:border-color .2s ease}
+.avatar{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;transition:border-color .2s ease;overflow:hidden;padding:0}
 .avatar:hover{border-color:var(--blue)}
-.avatar svg{display:block}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
 @media (hover:hover){.card:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.14)}}
 :root{--bar2:#8FA6C8}
 html[data-theme="light"]{--bar2:#94A3B8}
@@ -188,19 +200,44 @@ html[data-theme="editorial"]{--bar2:#D9C5B2}
   </defs>
 </svg>
 
-<div id="app">
+<!-- Layar Masuk Google -->
+<section id="gate" class="gate">
+  <div class="gate-card">
+    <svg class="gate-logo" viewBox="90 10 330 492" aria-hidden="true"><use href="#finora-mark"/></svg>
+    <h1 class="gate-title">Finora<b>Finance</b></h1>
+    <p class="gate-sub">Kelola arus kas, anggaran, dan kekayaan Anda dengan sinkronisasi cloud otomatis.</p>
+    <button class="gbtn" id="loginBtn" type="button">
+      <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+      <span>Masuk dengan Google</span>
+    </button>
+    <button class="btn ghost2" id="offlineBtn" type="button" style="margin-top:12px">Lanjut tanpa login (Lokal HP)</button>
+    <p id="loginErr" class="warn" style="margin-top:14px"></p>
+  </div>
+</section>
+
+<!-- Aplikasi Utama -->
+<div id="app" hidden>
   <header>
     <div class="brand"><svg width="20" height="24" viewBox="90 10 330 492" aria-hidden="true"><use href="#finora-mark"/></svg><span>Finora<b>Finance</b></span></div>
     <div class="hright"><span class="month" id="monthLabel"></span>
-      <button class="avatar" id="avatar" aria-label="Menu">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+      <button class="avatar" id="avatar" aria-label="Menu Akun">
+        <svg id="avatarDots" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+        <img id="avatarImg" alt="" hidden>
       </button>
       <div class="menu" id="menu" hidden>
-        <div class="mhead"><div class="mname" id="menuUserName">Finora Finance</div><div class="muted">Penyimpanan Lokal HP</div></div>
+        <div class="mhead">
+          <img id="menuPhoto" class="mphoto" alt="" hidden>
+          <div style="min-width:0">
+            <div class="mname" id="menuUserName">Finora Finance</div>
+            <div class="muted" id="menuUserSub" style="overflow:hidden;text-overflow:ellipsis">Realtime Database</div>
+          </div>
+        </div>
+        <button class="mitem" data-m="login" id="menuLoginBtn" hidden>Masuk dengan Google</button>
         <button class="mitem" data-m="theme">Tema: <span id="themeLbl">Premium</span></button>
         <button class="mitem" data-m="settings">Pengaturan</button>
         <button class="mitem" data-m="pin" id="pinItem">Pasang PIN</button>
         <button class="mitem" data-m="lock" id="lockItem" hidden>Kunci sekarang</button>
+        <button class="mitem" data-m="logout" id="logoutItem" style="color:var(--red)" hidden>Keluar akun Google</button>
       </div></div>
   </header>
 
@@ -303,7 +340,7 @@ html[data-theme="editorial"]{--bar2:#D9C5B2}
       <input name="name" placeholder="Kategori baru" maxlength="30" required>
       <button class="btn" type="submit">Tambah</button>
     </form>
-    <div class="label" style="margin:16px 0 6px">Data</div>
+    <div class="label" style="margin:16px 0 6px">Data & Sinkronisasi</div>
     <button class="btn ghost2" data-act="backup">Cadangkan data (JSON)</button>
     <label style="margin-top:10px">Pulihkan dari cadangan<input id="restoreFile" type="file" accept=".json,application/json,text/plain"></label>
     <button class="btn ghost2" data-act="wipe" style="color:var(--red)">Hapus semua data</button>
@@ -313,8 +350,27 @@ html[data-theme="editorial"]{--bar2:#D9C5B2}
 </div>
 
 <script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
-const KEY = "finora.app.local.v1";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD" + "92x8iG3wX2lA0E7c8p4U_v8m3N1Q6R8",
+  authDomain: "finoratech-b9a6d.firebaseapp.com",
+  databaseURL: "https://finoratech-b9a6d-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "finoratech-b9a6d",
+  storageBucket: "finoratech-b9a6d.appspot.com",
+  messagingSenderId: "842105749123",
+  appId: "1:842105749123:web:7a8f2e1c9d0b4a6f3e2c1d"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+const provider = new GoogleAuthProvider();
+const LOCAL_KEY = "finora.app.rtdb.cache.v1";
 
 /* ===== Data & Konfigurasi Agent ===== */
 let CATS = {out: ["Makan","Transportasi","Tagihan","Belanja","Hiburan","Kesehatan","Lainnya"], in: ["Gaji","Bonus","Lainnya"]};
@@ -324,27 +380,71 @@ const AGENTS = {
   finance: {name: "Finance Agent", desc: "Menganalisis arus kas bulanan, rasio tabungan, dan batas anggaran Anda."},
   investment: {name: "Investment Agent", desc: "Membantu evaluasi alokasi investasi rutin, portofolio, dan dana darurat."},
   business: {name: "Business Agent", desc: "Memantau efisiensi biaya tetap dan perbandingan margin pemasukan."},
-  research: {name: "Research Agent", desc: "Merangkum pola transaksi historis berdasarkan catatan keuangan lokal Anda."},
+  research: {name: "Research Agent", desc: "Merangkum pola transaksi historis berdasarkan catatan keuangan Anda."},
   personal: {name: "Personal Assistant", desc: "Memberi saran penghematan harian dan pengingat batas belanja."}
 };
-let S = null, fType = "out";
 
-function emptyState() {
-  return {userName: "Finora", tx: [], budgets: {...DEFAULT_BUDGETS}, sample: false, view: "ringkasan", filter: "all",
+let S = null, fType = "out", currentUser = null, isOfflineMode = false;
+
+function emptyState(name = "Finora") {
+  return {userName: name, tx: [], budgets: {...DEFAULT_BUDGETS}, sample: false, view: "ringkasan", filter: "all",
     assets: [], inv: [], currency: "IDR", target: 30, autoLock: 0,
     cats: {out: ["Makan","Transportasi","Tagihan","Belanja","Hiburan","Kesehatan","Lainnya"], in: ["Gaji","Bonus","Lainnya"]}};
 }
-function loadState() {
+
+function normalizeState(raw, fallbackName = "Finora") {
+  const base = emptyState(fallbackName);
+  if (!raw || typeof raw !== "object") return base;
+  return {
+    ...base,
+    ...raw,
+    userName: raw.userName || fallbackName,
+    tx: Array.isArray(raw.tx) ? raw.tx : [],
+    assets: Array.isArray(raw.assets) ? raw.assets : [],
+    inv: Array.isArray(raw.inv) ? raw.inv : [],
+    budgets: raw.budgets && typeof raw.budgets === "object" ? raw.budgets : base.budgets,
+    cats: raw.cats && Array.isArray(raw.cats.out) && Array.isArray(raw.cats.in) ? raw.cats : base.cats
+  };
+}
+
+function loadLocalCache(fallbackName = "Finora") {
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY) || "null");
-    return raw ? {...emptyState(), ...raw} : emptyState();
+    return normalizeState(JSON.parse(localStorage.getItem(LOCAL_KEY) || "null"), fallbackName);
   } catch (e) {
-    return emptyState();
+    return emptyState(fallbackName);
   }
 }
-function persist() {
+
+async function loadCloudOrLocal(user) {
+  const firstName = user?.displayName ? user.displayName.split(" ")[0] : "Finora";
+  if (!user) return loadLocalCache(firstName);
+  try {
+    const snap = await get(ref(db, `finora_finance/users/${user.uid}`));
+    if (snap.exists()) {
+      const merged = normalizeState(snap.val(), firstName);
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(merged));
+      return merged;
+    }
+    const local = loadLocalCache(firstName);
+    await set(ref(db, `finora_finance/users/${user.uid}`), local);
+    return local;
+  } catch (err) {
+    console.warn("RTDB fallback:", err.message);
+    return loadLocalCache(firstName);
+  }
+}
+
+async function persist() {
   if (!S) return;
-  localStorage.setItem(KEY, JSON.stringify(S));
+  localStorage.setItem(LOCAL_KEY, JSON.stringify(S));
+  if (currentUser) {
+    try {
+      await set(ref(db, `finora_finance/users/${currentUser.uid}`), S);
+      $("#menuUserSub").textContent = "Tersinkron ke Cloud";
+    } catch (err) {
+      $("#menuUserSub").textContent = "Tersimpan lokal (" + err.code + ")";
+    }
+  }
 }
 
 /* ===== Util ===== */
@@ -462,7 +562,7 @@ function ringkasan() {
         </button>
         <button type="button" class="step-item" data-act="openSettings">
           <span class="step-num">3</span>
-          <div><div style="font-weight:600">Pulihkan cadangan JSON (opsional)</div><div class="muted">Impor file backup lama langsung dari memori HP</div></div>
+          <div><div style="font-weight:600">Pulihkan cadangan JSON (opsional)</div><div class="muted">Impor file backup lama ke akun cloud Anda</div></div>
         </button>
       </div>
     </div>` : "";
@@ -517,7 +617,6 @@ function todayShort() {
 }
 function render() {
   $("#monthLabel").textContent = todayShort();
-  $("#menuUserName").textContent = S.userName || "Finora Finance";
   document.querySelectorAll("nav.bottom button").forEach(b => b.classList.toggle("on", b.dataset.v === S.view));
   const views = {ringkasan, anggaran, riwayat, kekayaan, analisis};
   $("#main").innerHTML = (views[S.view] || ringkasan)();
@@ -648,13 +747,13 @@ function renderCatList() {
     <span>${esc(c)} <span class="muted">${k === "out" ? "pengeluaran" : "pemasukan"}</span></span>
     <button class="del" data-act="delCat" data-kind="${k}" data-name="${esc(c)}">Hapus</button></div>`).join("")).join("");
 }
-$("#setSave").onclick = () => {
+$("#setSave").onclick = async () => {
   S.userName = $("#setName").value.trim() || "Finora";
   S.currency = $("#setCur").value;
   S.target = Math.max(5, Math.min(80, Number($("#setTarget").value) || 30));
   S.autoLock = Number($("#setLock").value);
   CURRENCY = S.currency;
-  persist(); closeSettings(); render();
+  await persist(); closeSettings(); render();
 };
 $("#restoreFile").addEventListener("change", async e => {
   const f = e.target.files[0];
@@ -663,10 +762,11 @@ $("#restoreFile").addEventListener("change", async e => {
     const text = await f.text();
     const d = JSON.parse(text);
     if (!Array.isArray(d.tx)) throw new Error("Format cadangan tidak dikenali");
-    S = {...emptyState(), ...d};
-    CATS = S.cats || CATS;
+    const keepName = S.userName;
+    S = normalizeState(d, keepName);
+    CATS = S.cats;
     CURRENCY = S.currency || "IDR";
-    persist();
+    await persist();
     closeSettings();
     render();
     alert(`Berhasil memulihkan ${S.tx.length} transaksi!`);
@@ -675,7 +775,7 @@ $("#restoreFile").addEventListener("change", async e => {
   }
   e.target.value = "";
 });
-document.addEventListener("submit", e => {
+document.addEventListener("submit", async e => {
   if (!S) return;
   const id = e.target.id;
   const f = e.target.elements;
@@ -693,7 +793,7 @@ document.addEventListener("submit", e => {
     if (n && !CATS[k].includes(n)) CATS[k].push(n);
     S.cats = CATS; renderCatList();
   } else return;
-  persist(); render();
+  await persist(); render();
 });
 document.addEventListener("change", e => {
   if (e.target.id === "repMonth") { repMonth = e.target.value || curYM(); render(); }
@@ -739,12 +839,12 @@ function openModal(defaultType = "out") {
   $("#modal").classList.add("open");
 }
 function closeModal() { $("#modal").classList.remove("open"); }
-$("#form").addEventListener("submit", e => {
+$("#form").addEventListener("submit", async e => {
   e.preventDefault();
   const f = e.target.elements, amount = Number(f.amount.value);
   if (!(amount > 0)) return;
   S.tx.push({id: Date.now(), date: f.date.value, title: f.title.value.trim() || "Tanpa keterangan", amount, type: fType, cat: f.cat.value});
-  persist(); closeModal(); render();
+  await persist(); closeModal(); render();
 });
 
 function exportCsv() {
@@ -820,7 +920,7 @@ $("#aiChips").addEventListener("click", e => {
 });
 
 /* ===== Aksi umum & Interaksi Grafik ===== */
-document.addEventListener("click", e => {
+document.addEventListener("click", async e => {
   const barHit = e.target.closest(".bar-hit");
   if (barHit) {
     const tip = $("#chartTip");
@@ -849,18 +949,18 @@ document.addEventListener("click", e => {
   }
   if (a === "delCat") { CATS[b.dataset.kind] = CATS[b.dataset.kind].filter(c => c !== b.dataset.name); S.cats = CATS; renderCatList(); }
   if (a === "wipe") {
-    if (!confirm("Hapus SEMUA data di aplikasi ini? Tindakan ini tidak bisa dibatalkan.")) return;
-    S = {...emptyState(), view: "ringkasan"}; CATS = S.cats; closeSettings();
+    if (!confirm("Hapus SEMUA data di akun ini? Tindakan ini tidak bisa dibatalkan.")) return;
+    S = emptyState(S.userName); CATS = S.cats; closeSettings();
   }
   if (a === "view") S.view = b.dataset.v;
   if (a === "filter") S.filter = b.dataset.v;
   if (a === "del") S.tx = S.tx.filter(t => t.id !== Number(b.dataset.id));
-  persist(); render();
+  await persist(); render();
 });
-document.addEventListener("change", e => {
+document.addEventListener("change", async e => {
   if (e.target.dataset.budget && S) {
     S.budgets[e.target.dataset.budget] = Number(e.target.value) || 0;
-    persist(); render();
+    await persist(); render();
   }
 });
 
@@ -880,7 +980,7 @@ function nextTheme() {
 applyTheme(localStorage.getItem("finora.theme") || "premium");
 
 /* ===== PIN ===== */
-const pinKey = () => "finora.pin.local";
+const pinKey = () => "finora.pin." + (currentUser ? currentUser.uid : "local");
 const hasPin = () => !!localStorage.getItem(pinKey());
 async function hashPin(salt, pin) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(salt + ":" + pin));
@@ -935,14 +1035,38 @@ $("#pad").addEventListener("click", e => {
   if (pinBuf.length === 6) tryPin();
 });
 
-/* ===== Menu akun ===== */
+/* ===== Menu Akun & Auth Google ===== */
+function updateAccountUI() {
+  if (currentUser) {
+    $("#menuUserName").textContent = currentUser.displayName || S?.userName || "Akun Google";
+    $("#menuUserSub").textContent = currentUser.email || "Realtime Database";
+    $("#logoutItem").hidden = false;
+    $("#menuLoginBtn").hidden = true;
+    if (currentUser.photoURL) {
+      $("#avatarImg").src = currentUser.photoURL;
+      $("#avatarImg").hidden = false;
+      $("#avatarDots").hidden = true;
+      $("#menuPhoto").src = currentUser.photoURL;
+      $("#menuPhoto").hidden = false;
+    }
+  } else {
+    $("#menuUserName").textContent = S?.userName || "Finora Finance";
+    $("#menuUserSub").textContent = "Mode Lokal HP (Offline)";
+    $("#logoutItem").hidden = true;
+    $("#menuLoginBtn").hidden = false;
+    $("#avatarImg").hidden = true;
+    $("#avatarDots").hidden = false;
+    $("#menuPhoto").hidden = true;
+  }
+}
 function updateMenu() {
   $("#pinItem").textContent = hasPin() ? "Ubah PIN" : "Pasang PIN";
   $("#lockItem").hidden = !hasPin();
+  updateAccountUI();
 }
 $("#avatar").addEventListener("click", e => { e.stopPropagation(); $("#menu").hidden = !$("#menu").hidden; });
 document.addEventListener("click", e => { if (!e.target.closest("#menu")) $("#menu").hidden = true; });
-$("#menu").addEventListener("click", e => {
+$("#menu").addEventListener("click", async e => {
   const b = e.target.closest("[data-m]");
   if (!b) return;
   $("#menu").hidden = true;
@@ -951,17 +1075,63 @@ $("#menu").addEventListener("click", e => {
   if (m === "settings") openSettings();
   if (m === "pin") openPinModal();
   if (m === "lock") lockScreen(true);
+  if (m === "login") triggerGoogleLogin();
+  if (m === "logout") {
+    await signOut(auth);
+    isOfflineMode = false;
+    $("#app").hidden = true;
+    $("#gate").hidden = false;
+  }
 });
 
-/* ===== Mulai ===== */
-S = loadState();
-repMonth = curYM();
-CATS = S.cats;
-CURRENCY = S.currency || "IDR";
-render();
-renderAi();
-updateMenu();
-if (hasPin()) lockScreen(true);
+async function startApp(user) {
+  currentUser = user;
+  $("#gate").hidden = true;
+  $("#app").hidden = false;
+  S = await loadCloudOrLocal(user);
+  repMonth = curYM();
+  CATS = S.cats;
+  CURRENCY = S.currency || "IDR";
+  render();
+  renderAi();
+  updateMenu();
+  if (hasPin()) lockScreen(true);
+}
+
+async function triggerGoogleLogin() {
+  $("#loginErr").textContent = "";
+  $("#loginBtn").disabled = true;
+  try {
+    await signInWithPopup(auth, provider);
+  } catch (err) {
+    if (err.code === "auth/popup-blocked" || err.code === "auth/popup-closed-by-user") {
+      try { await signInWithRedirect(auth, provider); } catch (e2) { $("#loginErr").textContent = e2.message; }
+    } else {
+      $("#loginErr").textContent = "Login gagal: " + err.message;
+    }
+  } finally {
+    $("#loginBtn").disabled = false;
+  }
+}
+
+$("#loginBtn").onclick = triggerGoogleLogin;
+$("#offlineBtn").onclick = () => {
+  isOfflineMode = true;
+  startApp(null);
+};
+
+getRedirectResult(auth).catch(err => {
+  $("#loginErr").textContent = err.message;
+});
+
+onAuthStateChanged(auth, user => {
+  if (user) {
+    startApp(user);
+  } else if (!isOfflineMode) {
+    $("#app").hidden = true;
+    $("#gate").hidden = false;
+  }
+});
 </script>
 </body>
 </html>
